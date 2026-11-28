@@ -1,0 +1,12 @@
+# ups-watch 配置（B方案：问爱快 WAN2 状态）
+# 爱快管理员密码 IKUAI_PASS 由用户自己在虚拟机上填（本文件 600 权限），不经过聊天、不进 Git。
+IKUAI_URL="http://192.168.1.11"
+IKUAI_USER="admin"
+IKUAI_PASS=""
+IKUAI_WAN="wan2"          # adsl3 主线路对应的 WAN 口
+ESXI_HOST="192.168.1.10"
+ESXI_KEY="/root/.ssh/esxi_ups_watch"
+THRESHOLD_SECONDS=300   # 连续断线 5 分钟触发（UPS 续航约 20 分钟，关机需 2–4 分钟）
+POLL_SECONDS=30
+ISTOREOS_HOST=""          # 旁路由 LAN IP，填了才会在关 ESXi 前先 SSH 优雅关 iStoreOS；留空跳过
+ISTOREOS_KEY="/root/.ssh/esxi_ups_watch"   # 与 ESXi 共用同一把密钥即可
