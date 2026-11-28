@@ -1,0 +1,13 @@
+[Unit]
+Description=N100 UPS watch — shutdown ESXi on mains loss
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/opt/ups-watch/ups-watch.sh
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
