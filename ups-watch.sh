@@ -1,6 +1,6 @@
 #!/bin/bash
 # ups-watch.sh — N100 停电监测：adsl3（WAN2）断开满阈值后，优雅关闭 ESXi 主机
-# 运行位置：停电管理专用虚拟机 ups-watch（192.168.1.21），systemd 服务常驻
+# 运行位置：停电管理专用虚拟机 ups-watch（10.10.10.21），systemd 服务常驻
 # 原理（B方案）：没接 UPS 的 adsl3 光猫断电 → 爱快 WAN2 掉线 → 每 30 秒问一次爱快 API → 连续 N 分钟 → SSH 关机
 # 检测走爱快网页接口（只读查询，不改爱快配置）；密码只存在本机 config 里（600），由用户自己填
 set -u
@@ -12,11 +12,11 @@ STATE_DIR="/var/lib/ups-watch"
 HELPER="/opt/ups-watch/ups-watch-ikuai.py"
 
 # 默认值（config 文件可覆盖）
-IKUAI_URL="http://192.168.1.11"
+IKUAI_URL="http://10.10.10.11"
 IKUAI_USER="admin"
 IKUAI_PASS=""             # 爱快管理员密码，用户自己在虚拟机上填进 config（600），不经过聊天
 IKUAI_WAN="wan2"          # adsl3 主线路对应的 WAN 口
-ESXI_HOST="192.168.1.10"
+ESXI_HOST="10.10.10.10"
 ESXI_KEY="/root/.ssh/esxi_ups_watch"
 THRESHOLD_SECONDS=300     # 连续断线 5 分钟触发（UPS 续航约 20 分钟，关机需 2–4 分钟）
 POLL_SECONDS=30
@@ -109,7 +109,9 @@ while true; do
             fi
             sleep 30
           fi
-          if ssh_esxi "esxcli system shutdown poweroff --reason 'ups-watch: adsl3 WAN down ${THRESHOLD_SECONDS}s'"; then
+          # 注意：esxcli system shutdown poweroff 要求主机先进维护模式，否则失败；
+          # 直接用 poweroff 不需要维护模式（2026-12-02 真机演练三次失败后改用）
+          if ssh_esxi "poweroff"; then
             log "已发送关机命令，本虚拟机随后会被 ESXi 正常关闭"
           else
             log "关机命令发送失败！"
